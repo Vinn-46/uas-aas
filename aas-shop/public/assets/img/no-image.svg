@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300" fill="none">
+  <rect width="400" height="300" fill="#F7F4F0"/>
+  <rect x="145" y="88" width="110" height="86" rx="4" stroke="#5D0703" stroke-opacity="0.45" stroke-width="3" fill="#EEDCC8"/>
+  <circle cx="176" cy="116" r="10" fill="#5D0703" fill-opacity="0.5"/>
+  <path d="M153 164L186 134L209 154L226 140L247 164H153Z" fill="#5D0703" fill-opacity="0.72"/>
+  <text x="200" y="208" text-anchor="middle" font-family="sans-serif" font-size="14" font-weight="700" fill="#5D0703">Tidak Ada Gambar</text>
+</svg>
