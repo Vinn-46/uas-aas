@@ -11,6 +11,7 @@ Options -Indexes
 </FilesMatch>
 
 RewriteEngine On
+RewriteBase /AAS/uas-aas/aas-shop/public/
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteRule ^ index.php [QSA,L]

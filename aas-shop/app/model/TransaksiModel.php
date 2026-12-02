@@ -81,8 +81,8 @@ class TransaksiModel {
             // 3. Simpan header transaksi
             $nomorNota = 'INV-' . date('YmdHis') . '-' . random_int(100, 999);
             $tanggal = date('Y-m-d H:i:s');
-            $statusPesanan = 'menunggu';
-            $statusBayar = 'belum_bayar';
+            $statusPesanan = 'menunggu_bayar';
+            $statusBayar = 'pending';
 
             $stmtTrx = $this->conn->prepare(
                 "INSERT INTO transaksi

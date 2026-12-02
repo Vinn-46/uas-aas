@@ -48,4 +48,29 @@ class PenggunaModel {
             return null; // Fail-closed
         }
     }
+
+        public function registerDenganRole($nama, $username, $email, $noTelp, $passwordPolos, $role = 'pembeli') {
+        // Whitelist: hanya boleh 'pembeli' atau 'penjual'
+        if ($role !== 'penjual') {
+            $role = 'pembeli';
+        }
+
+        $passwordHash = password_hash($passwordPolos, PASSWORD_DEFAULT);
+        $saldoAwal = 0;
+
+        try {
+            $sql = "INSERT INTO pengguna (nama, username, password, saldo, no_telp, email, role)
+                    VALUES (?, ?, ?, ?, ?, ?, ?)";
+            $stmt = $this->conn->prepare($sql);
+            $stmt->bind_param("sssisss", $nama, $username, $passwordHash, $saldoAwal, $noTelp, $email, $role);
+            $stmt->execute();
+            $idBaru = $this->conn->insert_id;
+            $stmt->close();
+
+            return $idBaru;
+        } catch (mysqli_sql_exception $e) {
+            error_log("Register gagal: " . $e->getMessage());
+            return false; // Fail-closed
+        }
+    }   
 }
