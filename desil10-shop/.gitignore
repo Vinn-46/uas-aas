@@ -1,0 +1,25 @@
+# Rahasia & Konfigurasi Lokal (Wajib diabaikan agar tidak bocor)
+.env
+.env.*
+
+# Library Composer (diunduh ulang lewat composer install)
+/vendor/
+
+# File Log Aplikasi
+/storage/logs/*.log
+
+# File Upload Pengguna (kecualikan .htaccess agar aturan keamanan tetap ikut)
+/public/uploads/*
+!/public/uploads/.htaccess
+!/public/uploads/profil/
+!/public/uploads/barang/
+/public/uploads/profil/*
+!/public/uploads/profil/.gitkeep
+/public/uploads/barang/*
+!/public/uploads/barang/.gitkeep
+
+# File Bawaan OS & Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
