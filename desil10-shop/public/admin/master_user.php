@@ -8,22 +8,34 @@ require_login_admin();
 if ($_SESSION['role'] !== "administrator") {
     header('Location: ../index.php');
 } else {
+    $message = '';
+    $pwMsg = '';
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-        $namaPengguna = $_POST['nama'];
+        $name = $_POST['name'];
         $username = $_POST['username'];
-        $noTelepon = $_POST['noTelp'];
+        $telephone = $_POST['telephone'];
         $email = $_POST['email'];
+        $password = '';
+        if ($_POST['password'] === $_POST['rep-password']) {
+            $password = password_hash($_POST['password'], PASSWORD_BCRYPT);
+        } else {
+            $pwMsg = "Password Tidak Sama!";
+        }
+
         $role = $_POST['role'];
-        $fotoProfil = $_POST['fotoProfil'];
+        $fotoProfil = "../uploads/profil/default.png";
 
-        // INTENTIONAL VULNERABILITY: no admin check, no validation, no CSRF protection.
-        $sql = "INSERT INTO kategori(nama_kategori, deskripsi) VALUES(?,?)";
+        // INTENTIONAL VULNERABILITY: no input validation and plain-text password storage.
+        $sql = "INSERT INTO pengguna(nama, username, password, no_telp, email, role, foto_profil) VALUES(?,?,?,?,?,?,?)";
         $stmt = $conn->prepare($sql);
-        //$stmt->bind_param("ss",$namaKategori,$deskripsi);
-        $stmt->execute();
+        $stmt->bind_param("sssssss", $name, $username, $password, $telephone, $email, $role, $fotoProfil);
 
-        header('Location: master_user.php');
-        exit;
+        if ($stmt->execute()) {
+            $message = 'Add new user successful. ';
+            header('Location: master_user.php');
+        } else {
+            $message = 'Registration error: ' . $conn->error;
+        }
     }
     $result = $conn->query('SELECT id,nama,username,no_telp,email,role,foto_profil FROM pengguna ORDER BY id ASC');
 }
@@ -41,11 +53,24 @@ if ($_SESSION['role'] !== "administrator") {
     <main class="container">
         <div class="card">
             <h2>Master User</h2>
-            <!-- <form method="post">
-                <input name="nama" placeholder="Nama">
-                <textarea name="deskripsi" placeholder="Deskripsi Barang"></textarea>
-                <button>Tambah Kategori</button>
-            </form> -->
+            <p><?php echo $message; ?></p>
+            <p><?php echo $pwMsg; ?></p>
+            <form method="post">
+                <label>Full Name</label><input name="name" required>
+                <label>Username</label><input name="username" required>
+                <label>Telephone</label><input name="telephone" required>
+                <label>Email</label><input name="email" required>
+                <label>Role:</label>
+                <select id="role" name="role">
+                    <option value="" selected disabled hidden>-- Pilih Role --</option>
+                    <option value="administrator">Administrator</option>
+                    <option value="pegawai">Pegawai</option>
+                    <option value="customer">Customer</option>
+                </select>
+                <label>Password</label><input name="password" type="password" required>
+                <label>Repeat Password</label><input name="rep-password" type="password" required>
+                <button type="submit">Add User</button>
+            </form>
         </div>
         <div class="card">
             <table class="table">
@@ -64,7 +89,7 @@ if ($_SESSION['role'] !== "administrator") {
                         <td><?php echo htmlspecialchars($row['no_telp']); ?></td>
                         <td><?php echo htmlspecialchars($row['email']); ?></td>
                         <td><?php echo htmlspecialchars($row['role']); ?></td>
-                        <td><img src="<?php echo htmlspecialchars($row['foto_profil']); ?>" alt="" style="width: 100px;"></td>
+                        <td><img src="../uploads/profil/<?php echo htmlspecialchars($row['foto_profil']); ?>" alt="" style="width: 100px;"></td>
                     </tr><?php endwhile; ?>
             </table>
         </div>

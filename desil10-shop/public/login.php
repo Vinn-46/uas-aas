@@ -3,6 +3,10 @@
 require_once __DIR__ . '/../includes/bootstrap.php';
 require_once __DIR__ . '/../includes/auth.php';
 
+if(isset($_SESSION['user_id'])){
+    header('Location: index.php');
+}
+
 $error = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $username = $_POST['username'];
@@ -34,6 +38,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 header('Location: index.php');
             }
             exit;
+        } else{
+            $error = 'Invalid username or password';
         }
     } else {
         $error = 'Invalid username or password'; // INTENTIONAL INFORMATION DISCLOSURE.

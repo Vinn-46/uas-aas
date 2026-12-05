@@ -13,7 +13,10 @@
         <nav>
             <a href="dashboard.php">Dashboard</a>
             <a href="master_user.php">Users</a>
-            <a href="master_barang.php">Products</a>
+            <a href="master_barang.php">Barang</a>
             <a href="master_kategori.php">Kategori</a>
+            <a href="master_toko.php">Toko</a>
+            <a href="master_alamat.php">Alamat</a>
+            <a href="log_aktivitas.php">Log Sistem</a>
             <a href="../index.php">Back to Web</a></nav>
     </header>

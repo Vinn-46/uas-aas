@@ -17,13 +17,11 @@ require_once __DIR__ . '/helpers.php';
         <div class="brand"><a href="index.php">DESIL10 SHOP</a></div>
         <nav>
             <a href="index.php">Home</a>
-            <a href="products.php">Products</a>
-            <a href="search.php">Search</a>
+            <a href="barang.php">Catalog</a>
             <?php if (is_logged_in()): ?>
-                <a href="profile.php?id=<?php echo $_SESSION['user_id']; ?>">Profile</a>
-                <a href="orders.php?user_id=<?php echo $_SESSION['user_id']; ?>">Orders</a>
-                <a href="upload_avatar.php">Upload Avatar</a>
-                <a href="debug.php">Debug</a>
+                <a href="profil.php">Profile</a>
+                <a href="pesanan.php">Orders</a>
+                <a href="transaksi.php">Transaction</a>
 
                 <?php if ($_SESSION['role'] === "administrator"): ?>
                     <a href="admin/dashboard.php">Admin</a>

@@ -16,7 +16,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     $role = "Customer";
-    $fotoProfil = "../public/uploads/profil/default.png";
+    $fotoProfil = "../uploads/profil/default.png";
 
     // INTENTIONAL VULNERABILITY: no input validation and plain-text password storage.
     $sql = "INSERT INTO pengguna(nama, username, password, no_telp, email, role, foto_profil) VALUES(?,?,?,?,?,?,?)";
