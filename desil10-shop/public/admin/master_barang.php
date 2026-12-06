@@ -118,10 +118,10 @@ $result = $conn->query('SELECT k.nama_kategori, t.nama_toko, b.*
                         </option>
                     <?php endfor; ?>
                 </select>
-                <textarea name="deskripsi" placeholder="Deskripsi Barang"></textarea>
-                <input type="number" name="harga_beli" placeholder="Harga Beli">
-                <input type="number" name="harga_jual" placeholder="Harga Jual">
-                <input type="number" name="stok" placeholder="Jumlah Stok">
+                <textarea name="deskripsi" placeholder="Deskripsi Barang" required></textarea>
+                <input type="number" name="harga_beli" placeholder="Harga Beli" required>
+                <input type="number" name="harga_jual" placeholder="Harga Jual" required>
+                <input type="number" name="stok" placeholder="Jumlah Stok" required>
                 <label for="foto">Foto Produk:</label>
                 <input type="file" id="foto" name="gambar_barang" accept="image/*" required>
 

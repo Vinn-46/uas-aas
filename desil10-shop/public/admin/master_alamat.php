@@ -34,7 +34,7 @@ $result = $conn->query('SELECT a.id, a.alamat_lengkap, p.nama FROM alamat AS a I
         <div class="card">
             <h2>Master Alamat</h2>
             <form method="post">
-                <input name="alamat" placeholder="Alamat">
+                <input name="alamat" placeholder="Alamat" required>
                 <select name="id_customer" id="customer">
                     <option value="" selected disabled hidden>-- Pilih Customer --</option>
                     <?php for ($x = 0; $x < count($idUser); $x++) : ?>

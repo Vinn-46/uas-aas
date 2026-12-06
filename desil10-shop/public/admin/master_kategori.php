@@ -27,8 +27,8 @@ if ($_SESSION['role'] !== "administrator") {
         <div class="card">
             <h2>Master Kategori</h2>
             <form method="post">
-                <input name="nama" placeholder="Nama">
-                <textarea name="deskripsi" placeholder="Deskripsi Barang"></textarea>
+                <input name="nama" placeholder="Nama" required>
+                <textarea name="deskripsi" placeholder="Deskripsi Barang" required></textarea>
                 <button>Tambah Kategori</button>
             </form>
         </div>
