@@ -48,7 +48,7 @@ $result = $conn->query($sql);
                 <td><?php echo htmlspecialchars($row['status_pesanan']); ?></td>
                 <td><?php echo htmlspecialchars($row['status_pembayaran']); ?></td>
                 <td><?php echo htmlspecialchars($row['jenis_transaksi']); ?></td>
-                <td><a href="detail_transaksi.php?id= <?php echo $row['id_transaksi']; ?>">Detail</a></td>
+                <td><a href="detail_transaksi.php?id=<?php echo $row['id_transaksi']; ?>">Detail</a></td>
                 <td>
                     <?php if ($row['status_pembayaran'] === 'Menunggu Pembayaran'):
                         $_SESSION['id_transaksi_bayar'] = (int)$row['id_transaksi']; ?>
