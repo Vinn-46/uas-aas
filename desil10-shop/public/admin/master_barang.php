@@ -42,18 +42,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (!$_FILES['gambar_barang']['error']) {
 
             $file_info = getimagesize($_FILES['gambar_barang']['tmp_name']);
+            $ext = strtolower(pathinfo($_FILES['gambar_barang']['name'], PATHINFO_EXTENSION));
 
             if (empty($file_info)) {
                 $message = "The uploaded file doesn't seem to be an image.";
             } else {
-                if ($file_info['mime'] == 'image/jpeg' || $file_info['mime'] == 'image/png') {
+                if ($file_info['mime'] == 'image/jpeg' || $file_info['mime'] == 'image/png' && in_array($ext, ['jpg', 'jpeg', 'png'])) {
 
                     if ($_FILES['gambar_barang']['size'] > 1048000) {
                         $message = "Oops! Your file's size is too large.";
                     } else {
                         $ext = pathinfo($_FILES['gambar_barang']['name'], PATHINFO_EXTENSION);
 
-                        $nama_file_baru = "barang" . time() . "_" . basename($_FILES['gambar_barang']['name']);
+                        $nama_file_baru = "barang_" . time() . "_" . uniqid() . "." . $ext;
 
                         $target_path = "../uploads/barang/" . $nama_file_baru;
 
