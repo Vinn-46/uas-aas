@@ -22,7 +22,7 @@ function getDBConnection(): mysqli {
             $conn->set_charset('utf8mb4');
         } catch (Exception $ex){
             error_log("Koneksi DB Error: " . $ex->getMessage());
-            throw new Exception("Koneksi DB Gagal");
+            header('Location: /AAS/uas-aas/desil10-shop/public/500.php');
         }
     }
 
