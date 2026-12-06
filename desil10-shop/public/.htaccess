@@ -1,0 +1,9 @@
+Options -Indexes
+
+ErrorDocument 403 /AAS/uas-aas/desil10-shop/public/403.php
+ErrorDocument 404 /AAS/uas-aas/desil10-shop/public/404.php
+ErrorDocument 500 /AAS/uas-aas/desil10-shop/public/500.php
+
+<FilesMatch "\.(env|log|sql|bak|ini|sh|md|json|lock|git)$">
+    Require all denied
+</FilesMatch>

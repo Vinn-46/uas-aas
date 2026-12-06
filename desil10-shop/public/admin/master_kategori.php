@@ -2,8 +2,7 @@
 require_once __DIR__ . '/../../includes/bootstrap.php';
 require_once __DIR__ . '/../../includes/auth.php';
 require_once __DIR__ . '/../../includes/header_admin.php';
-// INTENTIONAL VULNERABILITY: requires login but does not require admin role.
-require_login_admin();
+require_admin();
 
 if ($_SESSION['role'] !== "administrator") {
     header('Location: ../index.php');
@@ -12,7 +11,6 @@ if ($_SESSION['role'] !== "administrator") {
         $namaKategori = $_POST['nama'];
         $deskripsi = $_POST['deskripsi'];
 
-        // INTENTIONAL VULNERABILITY: no admin check, no validation, no CSRF protection.
         $sql = "INSERT INTO kategori(nama_kategori, deskripsi) VALUES(?,?)";
         $stmt = $conn->prepare($sql);
         $stmt->bind_param("ss",$namaKategori,$deskripsi);
@@ -24,16 +22,7 @@ if ($_SESSION['role'] !== "administrator") {
     $result = $conn->query('SELECT * FROM kategori ORDER BY id ASC');
 }
 ?>
-<!doctype html>
-<html>
 
-<head>
-    <meta charset="utf-8">
-    <title>Products Admin</title>
-    <link rel="stylesheet" href="../../public/assets/css/style.css">
-</head>
-
-<body>
     <main class="container">
         <div class="card">
             <h2>Master Kategori</h2>

@@ -2,8 +2,7 @@
 require_once __DIR__ . '/../../includes/bootstrap.php';
 require_once __DIR__ . '/../../includes/auth.php';
 require_once __DIR__ . '/../../includes/header_admin.php';
-// INTENTIONAL VULNERABILITY: requires login but does not require admin role.
-require_login_admin();
+require_admin();
 
 if ($_SESSION['role'] !== "administrator") {
     header('Location: ../index.php');
@@ -35,51 +34,40 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $hargaJual = $_POST['harga_jual'];
     $stok = $_POST['stok'];
     $gambarBarang = "";
-    $is_preorder = 0;
+    $isPreorder = $_POST['is_preorder'];
+    $estimasiPo = $_POST['estimasi_po'];
 
-    // Cek apakah file sudah dipilih (sesuai pola di slide)
     if (isset($_FILES['gambar_barang']) && $_FILES['gambar_barang']['name']) {
 
-        // Cek jika tidak ada error upload
         if (!$_FILES['gambar_barang']['error']) {
 
-            // #1: Cek apakah isi file benar-benar gambar menggunakan getimagesize()
             $file_info = getimagesize($_FILES['gambar_barang']['tmp_name']);
 
             if (empty($file_info)) {
                 $message = "The uploaded file doesn't seem to be an image.";
             } else {
-                // #2: Cek tipe MIME asli dari hasil getimagesize() (hanya JPEG atau PNG)
                 if ($file_info['mime'] == 'image/jpeg' || $file_info['mime'] == 'image/png') {
 
-                    // #3: (Opsional) Cek ukuran file maksimal 1 MB (1048000 bytes seperti di slide)
                     if ($_FILES['gambar_barang']['size'] > 1048000) {
                         $message = "Oops! Your file's size is too large.";
                     } else {
-                        // Ambil ekstensi file asli menggunakan pathinfo() seperti di slide
                         $ext = pathinfo($_FILES['gambar_barang']['name'], PATHINFO_EXTENSION);
 
-                        // Buat nama file baru dan tentukan path tujuannya
                         $nama_file_baru = "barang" . time() . "_" . basename($_FILES['gambar_barang']['name']);
-                        // Atau jika ingin menentukan ekstensi secara manual:
-                        // $nama_file_baru = "fotoku_" . time() . "." . $ext;
 
                         $target_path = "../uploads/barang/" . $nama_file_baru;
 
-                        // Pindahkan file dari tmp_name ke folder uploads/
                         if (move_uploaded_file($_FILES['gambar_barang']['tmp_name'], $target_path)) {
 
-                            // Simpan nama file atau path ke database
-                            $sql = "INSERT INTO barang(kategori_id,toko_id,nama_barang,deskripsi,harga_beli,harga_jual,stok,gambar_barang,is_preorder) VALUES(?,?,?,?,?,?,?,?,?)";
+                            $sql = "INSERT INTO barang(kategori_id,toko_id,nama_barang,deskripsi,harga_beli,harga_jual,stok,gambar_barang,is_preorder,estimasi_po) VALUES(?,?,?,?,?,?,?,?,?,?)";
                             $stmt = $conn->prepare($sql);
-                            $stmt->bind_param("iissiiisi", $id_kategori, $id_toko, $nama, $deskripsi, $hargaBeli, $hargaJual, $stok, $nama_file_baru, $is_preorder);
+                            $stmt->bind_param("iissiiisii", $id_kategori, $id_toko, $nama, $deskripsi, $hargaBeli, $hargaJual, $stok, $nama_file_baru, $isPreorder, $estimasiPo);
 
                             if ($stmt->execute()) {
                                 if ($stmt->affected_rows > 0) {
                                     $message = "Congratulations! Your file was accepted and saved to database.";
                                     header('Location: master_barang.php');
                                 } else {
-                                    // Jika gagal simpan ke DB, hapus file yang sudah terupload (menggunakan konsep unlink & file_exists di slide)
                                     if (file_exists($target_path)) {
                                         unlink($target_path);
                                     }
@@ -107,16 +95,7 @@ $result = $conn->query('SELECT k.nama_kategori, t.nama_toko, b.*
                         INNER JOIN toko t ON b.toko_id = t.id
                         ORDER BY b.id ASC');
 ?>
-<!doctype html>
-<html>
 
-<head>
-    <meta charset="utf-8">
-    <title>Products Admin</title>
-    <link rel="stylesheet" href="../../public/assets/css/style.css">
-</head>
-
-<body>
     <main class="container">
         <div class="card">
             <h2>Master Barang</h2>
@@ -145,6 +124,21 @@ $result = $conn->query('SELECT k.nama_kategori, t.nama_toko, b.*
                 <input type="number" name="stok" placeholder="Jumlah Stok">
                 <label for="foto">Foto Produk:</label>
                 <input type="file" id="foto" name="gambar_barang" accept="image/*" required>
+
+                <h4 for="">Status Barang:</h4>
+                <div class="">
+                    <div class="radio-group">
+                        <label class="radio-item">Ready Stock</label>
+                        <input type="radio" name="is_preorder" value="0" checked>
+                        <label class="radio-item">Pre-Order</label>
+                        <input type="radio" name="is_preorder" value="1">
+                    </div>
+
+                    <div id="kolom-estimasi" style="display: none; margin-top: 12px;">
+                        <label for="estimasi_po">Estimasi Pre-Order (Hari):</label>
+                        <input type="number" name="estimasi_po" id="estimasi_po" min="1" placeholder="Contoh: 7">
+                    </div>
+                </div>
                 <button>Add Barang</button>
             </form>
         </div>
@@ -160,21 +154,39 @@ $result = $conn->query('SELECT k.nama_kategori, t.nama_toko, b.*
                     <th>Kategori</th>
                     <th>Toko</th>
                     <th>Gambar</th>
+                    <th>Status</th>
                 </tr><?php while ($row = $result->fetch_assoc()): ?><tr>
-                        <td><?php echo $row['id']; ?></td>
-                        <td><?php echo $row['nama_barang']; ?></td>
-                        <td><?php echo $row['deskripsi']; ?></td>
-                        <td><?php echo $row['harga_beli']; ?></td>
-                        <td><?php echo $row['harga_jual']; ?></td>
+                        <td><?php echo htmlspecialchars($row['id']); ?></td>
+                        <td><?php echo htmlspecialchars($row['nama_barang']); ?></td>
+                        <td><?php echo htmlspecialchars($row['deskripsi']); ?></td>
+                        <td><?php echo "Rp" . number_format($row['harga_beli'], 0, ',', '.'); ?></td>
+                        <td><?php echo "Rp" . number_format($row['harga_jual'], 0, ',', '.'); ?></td>
                         <td><?php echo $row['stok']; ?></td>
-                        <td><?php echo $row['nama_kategori']; ?></td>
-                        <td><?php echo $row['nama_toko']; ?></td>
+                        <td><?php echo htmlspecialchars($row['nama_kategori']); ?></td>
+                        <td><?php echo htmlspecialchars($row['nama_toko']); ?></td>
                         <td><img src="../uploads/barang/<?php echo htmlspecialchars($row['gambar_barang']); ?>" alt="" style="width: 100px;"></td>
+                        <td><?php if($row['is_preorder'] == 1){
+                            echo "PO - " . $row['estimasi_po'] . " Hari";
+                        } else {
+                            echo "Reguler";
+                        }?></td>
                     </tr><?php endwhile; ?>
             </table>
         </div>
         <p><a href="dashboard.php">Back</a></p>
     </main>
+
+    <script>
+        $('input[name="is_preorder"]').change(function() {
+        if ($(this).val() === '1') {
+            $('#kolom-estimasi').slideDown();
+            $('#estimasi_po').prop('required', true);
+        } else {
+            $('#kolom-estimasi').slideUp();
+            $('#estimasi_po').prop('required', false).val('');
+        }
+    });
+    </script>
 </body>
 
 </html>

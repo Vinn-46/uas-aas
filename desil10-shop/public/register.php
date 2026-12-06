@@ -9,19 +9,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $telephone = $_POST['telephone'];
     $email = $_POST['email'];
     $password = '';
-    if ($_POST['password'] === $_POST['rep-password']){
+    if ($_POST['password'] === $_POST['rep-password']) {
         $password = password_hash($_POST['password'], PASSWORD_BCRYPT);
-    } else{
+    } else {
         $pwMsg = "Password Tidak Sama!";
     }
 
     $role = "Customer";
     $fotoProfil = "../uploads/profil/default.png";
 
-    // INTENTIONAL VULNERABILITY: no input validation and plain-text password storage.
     $sql = "INSERT INTO pengguna(nama, username, password, no_telp, email, role, foto_profil) VALUES(?,?,?,?,?,?,?)";
     $stmt = $conn->prepare($sql);
-    $stmt->bind_param("sssssss",$name,$username,$password,$telephone,$email,$role,$fotoProfil);
+    $stmt->bind_param("sssssss", $name, $username, $password, $telephone, $email, $role, $fotoProfil);
 
     if ($stmt->execute()) {
         $message = 'Registration successful. You may login. ';
@@ -34,7 +33,8 @@ require_once __DIR__ . '/../includes/header.php';
 ?>
 <div class="card">
     <h2>Register</h2>
-    <p><?php echo $message; ?></p><p><?php echo $pwMsg; ?></p>
+    <p><?php echo $message; ?></p>
+    <p><?php echo $pwMsg; ?></p>
     <form method="post">
         <label>Full Name</label><input name="name" required>
         <label>Username</label><input name="username" required>
@@ -45,4 +45,4 @@ require_once __DIR__ . '/../includes/header.php';
         <button type="submit">Register</button>
     </form>
 </div>
-<?php require_once __DIR__ . '/../includes/footer.php';?>
+<?php require_once __DIR__ . '/../includes/footer.php'; ?>

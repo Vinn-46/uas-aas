@@ -10,6 +10,7 @@ require_once __DIR__ . '/helpers.php';
     <title><?php echo $APP_NAME ?? 'AAS Project'; ?></title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="stylesheet" href="../public/assets/css/style.css">
+    <script type="text/javascript" src="https://code.jquery.com/jquery.js"></script>
 </head>
 
 <body>
@@ -21,6 +22,9 @@ require_once __DIR__ . '/helpers.php';
             <?php if (is_logged_in()): ?>
                 <a href="profil.php">Profile</a>
                 <a href="pesanan.php">Orders</a>
+                <?php if ($_SESSION['role'] === "pegawai"): ?>
+                    <a href="pegawai/dashboard.php">Staff</a>
+                <?php endif; ?>
                 <a href="transaksi.php">Transaction</a>
 
                 <?php if ($_SESSION['role'] === "administrator"): ?>
@@ -34,5 +38,4 @@ require_once __DIR__ . '/helpers.php';
             <?php endif; ?>
         </nav>
     </header>
-    <!-- <div class="notice">Classroom lab only. This application is intentionally vulnerable. Do not deploy publicly.</div> -->
     <main class="container">

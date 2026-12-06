@@ -1,7 +1,13 @@
 <?php
 require_once __DIR__ . '/../includes/bootstrap.php';
 require_once __DIR__ . '/../includes/auth.php';
+require_once __DIR__ . '/../includes/helpers.php';
 require_login();
+
+if ($_SESSION['role'] === "administrator") {
+    header('Location: admin/dashboard.php');
+    exit;
+}
 
 $uid = (int)$_SESSION['user_id'];
 
@@ -102,11 +108,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $_SESSION['name'] = $nama;
             $log_aksi = 'UPDATE_PROFIL';
             $log_tabel = 'pengguna';
-            $log_ket = "User #$uid updated profile";
-            $sql = "INSERT INTO audit_logs (pengguna_id, aksi, target_table, keterangan, waktu) VALUES (?, ?, ?, ?, NOW())";
-            $stmt = $conn->prepare($sql);
-            $stmt->bind_param("isss", $uid, $log_aksi, $log_tabel, $log_ket);
-            $stmt->execute();
+            $log_ket = "IP Add " . $_SERVER['REMOTE_ADDR'] . " User #$uid updated profile";
+            write_log($log_aksi, $log_tabel, $log_ket);
             $_SESSION['pesan_type'] = 'ok';
             $_SESSION['pesan_text'] = 'Profile updated.';
         } else {
@@ -153,11 +156,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             session_regenerate_id(true);
             $log_aksi = 'GANTI_PASSWORD';
             $log_tabel = 'pengguna';
-            $log_ket = "User #$uid changed password";
-            $sql = "INSERT INTO audit_logs (pengguna_id, aksi, target_table, keterangan, waktu) VALUES (?, ?, ?, ?, NOW())";
-            $stmt = $conn->prepare($sql);
-            $stmt->bind_param("isss", $uid, $log_aksi, $log_tabel, $log_ket);
-            $stmt->execute();
+            $log_ket = "IP Add " . $_SERVER['REMOTE_ADDR'] . " User #$uid changed password";
+            write_log($log_aksi, $log_tabel, $log_ket);
             $_SESSION['pesan_type'] = 'ok';
             $_SESSION['pesan_text'] = 'Password changed.';
         }
@@ -178,7 +178,6 @@ if (substr($foto, 0, 4) == 'http') {
     $foto_src = 'uploads/profil/' . $foto_name;
 }
 
-// Get the user's active addresses
 $sql = "SELECT id, alamat_lengkap FROM alamat WHERE pengguna_id=? AND is_deleted=0 ORDER BY id DESC";
 $stmt = $conn->prepare($sql);
 $stmt->bind_param("i", $uid);
@@ -210,7 +209,7 @@ require_once __DIR__ . '/../includes/header.php';
 
     <?php if ($foto_src != ''): ?>
         <img src="<?php echo $foto_src; ?>" alt="Profile photo"
-             style="width:120px;height:120px;object-fit:cover;border-radius:50%">
+            style="width:120px;height:120px;object-fit:cover;border-radius:50%">
     <?php else: ?>
         <p>No profile photo yet.</p>
     <?php endif; ?>
@@ -219,16 +218,16 @@ require_once __DIR__ . '/../includes/header.php';
         <input type="hidden" name="action" value="profile">
 
         <label>Username (cannot be changed)</label>
-        <input value="<?php echo $user['username']; ?>" disabled>
+        <input value="<?php echo htmlspecialchars($user['username']); ?>" disabled>
 
         <label>Name</label>
-        <input name="nama" maxlength="45" required value="<?php echo $user['nama']; ?>">
+        <input name="nama" maxlength="45" required value="<?php echo htmlspecialchars($user['nama']); ?>">
 
         <label>Email</label>
-        <input name="email" type="email" maxlength="45" required value="<?php echo $user['email']; ?>">
+        <input name="email" type="email" maxlength="45" required value="<?php echo htmlspecialchars($user['email']); ?>">
 
         <label>Phone</label>
-        <input name="no_telp" maxlength="15" required value="<?php echo $user['no_telp']; ?>">
+        <input name="no_telp" maxlength="15" required value="<?php echo htmlspecialchars($user['no_telp']); ?>">
 
         <label>Profile photo (JPG/PNG, max 1 MB, optional)</label>
         <input type="file" name="foto_profil" accept="image/jpeg,image/png">
@@ -260,7 +259,7 @@ require_once __DIR__ . '/../includes/header.php';
 
     <?php foreach ($addresses as $a): ?>
         <p>
-            <?php echo $a['alamat_lengkap']; ?>
+            <?php echo htmlspecialchars($a['alamat_lengkap']); ?>
             <a href="alamat.php?edit=<?php echo (int)$a['id']; ?>">Edit</a>
         </p>
     <?php endforeach; ?>

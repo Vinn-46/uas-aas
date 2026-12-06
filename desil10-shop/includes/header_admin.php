@@ -5,6 +5,7 @@
     <meta charset="utf-8">
     <title>Admin Dashboard</title>
     <link rel="stylesheet" href="../../public/assets/css/style.css">
+    <script type="text/javascript" src="https://code.jquery.com/jquery.js"></script>
 </head>
 
 <body>
@@ -18,5 +19,5 @@
             <a href="master_toko.php">Toko</a>
             <a href="master_alamat.php">Alamat</a>
             <a href="log_aktivitas.php">Log Sistem</a>
-            <a href="../index.php">Back to Web</a></nav>
+            <a href="../logout.php">Logout</a>
     </header>

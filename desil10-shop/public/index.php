@@ -1,6 +1,17 @@
 <?php
 require_once __DIR__ . '/../includes/bootstrap.php';
 require_once __DIR__ . '/../includes/auth.php';
+
+if(is_logged_in()){
+    if ($_SESSION['role'] === "administrator") {
+        header('Location: admin/dashboard.php');
+        exit;
+    } else if ($_SESSION['role'] === "pegawai") {
+        header('Location: pegawai/dashboard.php');
+        exit;
+    }
+}
+
 require_once '../includes/header.php';
 
 if (is_logged_in()) {
@@ -22,18 +33,26 @@ if (is_logged_in()) {
 <div class="grid">
     <div class="card">
         <h3>Role Kamu</h3>
-        <p><?php if(is_logged_in()) { echo $_SESSION['role']; } else { echo 'Guest'; } ?></p>
+        <p><?php if (is_logged_in()) {
+                echo $_SESSION['role'];
+            } else {
+                echo 'Guest';
+            } ?></p>
     </div>
     <div class="card">
         <h3>Saldo Kamu</h3>
-        <p><?php if(is_logged_in()) { echo "Rp". $saldo; } else { echo 'Guest tidak ada saldo'; } ?></p>
+        <p><?php if (is_logged_in()) {
+                echo "Rp" . $saldo;
+            } else {
+                echo 'Guest tidak ada saldo';
+            } ?></p>
     </div>
     <div class="card">
         <h3>Foto Profil Kamu</h3>
-        <?php 
-        if(is_logged_in()){
+        <?php
+        if (is_logged_in()) {
             echo "<img src='uploads/profil/$foto' width='100px'";
-        } else{
+        } else {
             echo "<p>Tidak ada Foto Profil</p>";
         }
         ?>

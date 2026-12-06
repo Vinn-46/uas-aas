@@ -2,8 +2,7 @@
 require_once __DIR__ . '/../../includes/bootstrap.php';
 require_once __DIR__ . '/../../includes/auth.php';
 require_once __DIR__ . '/../../includes/header_admin.php';
-// INTENTIONAL VULNERABILITY: requires login but does not require admin role.
-require_login_admin();
+require_admin();
 
 if ($_SESSION['role'] !== "administrator") {
     header('Location: ../index.php');
@@ -20,7 +19,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $namaToko = $_POST['nama'];
     $idPegawai = $_POST['id_pegawai'];
 
-    // INTENTIONAL VULNERABILITY: no admin check, no validation, no CSRF protection.
     $sql = "INSERT INTO toko(nama_toko, pemilik_toko_id) VALUES(?,?)";
     $stmt = $conn->prepare($sql);
     $stmt->bind_param("ss", $namaToko, $idPegawai);
@@ -32,16 +30,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $result = $conn->query('SELECT t.id, t.nama_toko, p.nama FROM toko AS t INNER JOIN pengguna AS p ON t.pemilik_toko_id = p.id ORDER BY id ASC');
 
 ?>
-<!doctype html>
-<html>
 
-<head>
-    <meta charset="utf-8">
-    <title>Products Admin</title>
-    <link rel="stylesheet" href="../../public/assets/css/style.css">
-</head>
-
-<body>
     <main class="container">
         <div class="card">
             <h2>Master Toko</h2>

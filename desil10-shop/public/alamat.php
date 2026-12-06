@@ -1,6 +1,16 @@
 <?php
 require_once __DIR__ . '/../includes/bootstrap.php';
 require_once __DIR__ . '/../includes/auth.php';
+require_once __DIR__ . '/../includes/helpers.php';
+
+if ($_SESSION['role'] === "administrator") {
+    header('Location: admin/dashboard.php');
+    exit;
+} else if ($_SESSION['role'] === "pegawai") {
+    header('Location: pegawai/dashboard.php');
+    exit;
+}
+
 require_login();
 
 $uid = (int)$_SESSION['user_id'];
@@ -34,11 +44,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $new_id = $conn->insert_id;
             $log_aksi = 'TAMBAH_ALAMAT';
             $log_tabel = 'alamat';
-            $log_ket = "User #$uid added address #$new_id";
-            $sql = "INSERT INTO audit_logs (pengguna_id, aksi, target_table, keterangan, waktu) VALUES (?, ?, ?, ?, NOW())";
-            $stmt = $conn->prepare($sql);
-            $stmt->bind_param("isss", $uid, $log_aksi, $log_tabel, $log_ket);
-            $stmt->execute();
+            $log_ket = "IP Add " . $_SERVER['REMOTE_ADDR'] . " User #$uid added address #$new_id";
+            write_log($log_aksi, $log_tabel, $log_ket);
             $_SESSION['pesan_type'] = 'ok';
             $_SESSION['pesan_text'] = 'Address added.';
         }
@@ -73,11 +80,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $new_id = $conn->insert_id;
                 $log_aksi = 'EDIT_ALAMAT';
                 $log_tabel = 'alamat';
-                $log_ket = "User #$uid replaced address #$id with #$new_id";
-                $sql = "INSERT INTO audit_logs (pengguna_id, aksi, target_table, keterangan, waktu) VALUES (?, ?, ?, ?, NOW())";
-                $stmt = $conn->prepare($sql);
-                $stmt->bind_param("isss", $uid, $log_aksi, $log_tabel, $log_ket);
-                $stmt->execute();
+                $log_ket = "IP Add " . $_SERVER['REMOTE_ADDR'] . " User #$uid replaced address #$id with #$new_id";
+                write_log($log_aksi, $log_tabel, $log_ket);
                 $_SESSION['pesan_type'] = 'ok';
                 $_SESSION['pesan_text'] = 'Address updated.';
             }
@@ -93,11 +97,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         $log_aksi = 'HAPUS_ALAMAT';
         $log_tabel = 'alamat';
-        $log_ket = "User #$uid deleted address #$id";
-        $sql = "INSERT INTO audit_logs (pengguna_id, aksi, target_table, keterangan, waktu) VALUES (?, ?, ?, ?, NOW())";
-        $stmt = $conn->prepare($sql);
-        $stmt->bind_param("isss", $uid, $log_aksi, $log_tabel, $log_ket);
-        $stmt->execute();
+        $log_ket = "IP Add " . $_SERVER['REMOTE_ADDR'] . " User #$uid deleted address #$id";
+        write_log($log_aksi, $log_tabel, $log_ket);
         $_SESSION['pesan_type'] = 'ok';
         $_SESSION['pesan_text'] = 'Address deleted.';
     }
@@ -164,7 +165,7 @@ require_once __DIR__ . '/../includes/header.php';
         <textarea name="alamat_lengkap" maxlength="500" required
                   placeholder="Street, number, city, province, postal code"><?php
             if ($edit_row) {
-                echo $edit_row['alamat_lengkap'];
+                echo htmlspecialchars($edit_row['alamat_lengkap']);
             }
         ?></textarea>
 
@@ -187,7 +188,7 @@ require_once __DIR__ . '/../includes/header.php';
 
         <?php foreach ($rows as $r): ?>
             <tr>
-                <td><?php echo $r['alamat_lengkap']; ?></td>
+                <td><?php echo htmlspecialchars($r['alamat_lengkap']); ?></td>
                 <td>
                     <a href="alamat.php?edit=<?php echo (int)$r['id']; ?>">Edit</a>
 
